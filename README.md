@@ -2,6 +2,8 @@
 
 Vibc is a domain-specific programming language for composing and generating music. You write code that defines instruments, tempos, key signatures, and notation, and the Vibc compiler will translate your code into both a playable MIDI file (`.mid`) and a synthesized audio waveform file (`.wav`).
 
+NOTE: currently custom instruments (.vibi) don't convert properly into midi code if importing into a daw.
+
 ## Prerequisites
 
 - **CMake** (3.15 or higher)
