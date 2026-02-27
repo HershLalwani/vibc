@@ -1,0 +1,25 @@
+// This file contains a collection of custom synthesizer instruments
+
+instrument SawLead {
+    waveform: sawtooth
+    attack: 0.05
+    decay: 0.1
+    sustain: 0.6
+    release: 0.3
+}
+
+instrument SquareBass {
+    waveform: square
+    attack: 0.01
+    decay: 0.2
+    sustain: 0.4
+    release: 0.1
+}
+
+instrument TrianglePad {
+    waveform: triangle
+    attack: 0.2
+    decay: 0.1
+    sustain: 0.8
+    release: 0.5
+}

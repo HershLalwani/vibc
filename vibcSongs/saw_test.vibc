@@ -1,0 +1,13 @@
+import SawLead from "instpacks/synths.vibi" as SawSyn;
+
+header {
+    title: "triangle test";
+    tempo: 100;
+}
+
+track SawSyn(4/4, Cmaj) {
+    // 1 bar of saw notes
+    [C4.q, D4.q, E4.q, F4.q].for(1);
+    // 1 bar chord
+    [<C4, E4, G4>.w] .for(2);
+}

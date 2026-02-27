@@ -1,0 +1,17 @@
+import SawLead from "/instpacks/synths.vibi" as LeadSynth;
+import SquareBass from "/instpacks/synths.vibi" as Bass;
+import Drums dr;
+
+header {
+    title: "Multi Synth Test";
+    tempo: 120;
+}
+
+track LeadSynth(4/4, Cmaj) {
+    [C4.q, E4.q, G4.q, B4.q] * 1 .for(1);
+    [C4.w] * 1 .for(2);
+}
+
+track Bass(4/4, Cmaj) {
+    [C2.e, C2.e, C2.q, G1.q, C2.q] * 1 .for(1...2);
+}

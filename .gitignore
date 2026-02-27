@@ -1,0 +1,6 @@
+.DS_Store
+
+build
+*.wav
+*.mp3
+*.mid
