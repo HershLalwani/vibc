@@ -4,8 +4,8 @@
 namespace vibc
 {
 
-Parser::Parser(const std::vector<Token>& tokens)
-    : tokens(tokens)
+Parser::Parser(std::vector<Token> tokens)
+    : tokens(std::move(tokens))
 {
 }
 
@@ -87,6 +87,10 @@ std::unique_ptr<HeaderStmt> Parser::parseHeader()
         else if (key == "tempo")
         {
             stmt->tempo = consume(TokenType::Number, "Expected number for tempo").text.getIntValue();
+            if (stmt->tempo <= 0 || stmt->tempo > 999)
+            {
+                throw ParseError("Tempo must be between 1 and 999", peek().line, peek().column);
+            }
         }
         else
         {
@@ -113,6 +117,17 @@ std::unique_ptr<TrackStmt> Parser::parseTrack()
     stmt->timeSigNumerator = consume(TokenType::Number, "Expected time signature numerator").text.getIntValue();
     consume(TokenType::Slash, "Expected '/' in time signature");
     stmt->timeSigDenominator = consume(TokenType::Number, "Expected time signature denominator").text.getIntValue();
+    
+    if (stmt->timeSigNumerator <= 0)
+    {
+        throw ParseError("Time signature numerator must be positive", peek().line, peek().column);
+    }
+    
+    int d = stmt->timeSigDenominator;
+    if (d <= 0 || (d & (d - 1)) != 0) // check if positive power of 2
+    {
+        throw ParseError("Time signature denominator must be a positive power of 2 (1, 2, 4, 8...)", peek().line, peek().column);
+    }
     
     consume(TokenType::Comma, "Expected ',' after time signature");
     stmt->keySignature = consume(TokenType::Identifier, "Expected key signature").text;
@@ -149,6 +164,10 @@ std::unique_ptr<PlayStmt> Parser::parsePlayStmt()
     if (match(TokenType::Asterisk))
     {
         stmt->repeats = consume(TokenType::Number, "Expected repeat count after '*'").text.getIntValue();
+        if (stmt->repeats <= 0)
+        {
+            throw ParseError("Repeat count must be >= 1", peek().line, peek().column);
+        }
     }
     
     consume(TokenType::Dot, "Expected '.' before 'for'");
@@ -167,6 +186,15 @@ std::unique_ptr<PlayStmt> Parser::parsePlayStmt()
     if (match(TokenType::Ellipsis)) // ...
     {
         stmt->measureEnd = consume(TokenType::Number, "Expected end measure").text.getIntValue();
+    }
+    
+    if (stmt->measureStart < 1)
+    {
+        throw ParseError("Measure start must be >= 1", peek().line, peek().column);
+    }
+    if (stmt->measureEnd < stmt->measureStart)
+    {
+        throw ParseError("Measure end cannot be less than measure start", peek().line, peek().column);
     }
     
     consume(TokenType::RParen, "Expected ')' after measures");
@@ -201,7 +229,7 @@ Note Parser::parseNote()
             juce::String chordType = consume(TokenType::Identifier, "Expected chord type").text;
             
             // Define semitone offsets for common chord types
-            std::map<juce::String, std::vector<int>> chordTypes = {
+            static const std::map<juce::String, std::vector<int>> chordTypes = {
                 {"maj", {0, 4, 7}},
                 {"min", {0, 3, 7}},
                 {"dim", {0, 3, 6}},
@@ -221,9 +249,9 @@ Note Parser::parseNote()
                 {"sus4", {0, 5, 7}}
             };
             
-            if (chordTypes.find(chordType) != chordTypes.end())
+            if (auto it = chordTypes.find(chordType); it != chordTypes.end())
             {
-                for (int offset : chordTypes[chordType])
+                for (int offset : it->second)
                 {
                     Pitch p;
                     p.name = rootName;

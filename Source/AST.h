@@ -45,6 +45,20 @@ struct PlayStmt : public ASTNode
     int repeats = 1;
     int measureStart = 1;
     int measureEnd = 1;
+    
+    std::vector<Note> expandSequence() const
+    {
+        std::vector<Note> sequence;
+        sequence.reserve(notes.size() * repeats);
+        for (int r = 0; r < repeats; ++r)
+        {
+            for (const auto& n : notes)
+            {
+                sequence.push_back(n);
+            }
+        }
+        return sequence;
+    }
 };
 
 struct TrackStmt : public ASTNode

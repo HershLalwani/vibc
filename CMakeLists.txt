@@ -7,7 +7,7 @@ include(FetchContent)
 FetchContent_Declare(
     juce
     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-    GIT_TAG        master
+    GIT_TAG        8.0.4
 )
 FetchContent_MakeAvailable(juce)
 
@@ -25,6 +25,12 @@ target_sources(VibcCompiler
         Source/Parser.cpp
         Source/MidiGenerator.cpp
         Source/AudioGenerator.cpp
+        Source/MusicTheory.cpp
+        Source/Synthesizer.cpp
+        Source/Compiler.cpp
+        Source/VM.cpp
+        Source/LiveServer.cpp
+        Source/Watcher.cpp
 )
 
 # Link against the necessary JUCE modules for a typical compiler
@@ -36,6 +42,8 @@ target_link_libraries(VibcCompiler
         # Add audio formats/basics if the compiler outputs audio/MIDI directly
         juce::juce_audio_basics
         juce::juce_audio_formats
+        juce::juce_audio_devices
+        juce::juce_audio_utils
 )
 
 # Set the C++ standard to at least C++20 for modern features
