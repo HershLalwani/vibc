@@ -1,45 +1,109 @@
 #include "MidiGenerator.h"
+#include "MusicTheory.h"
 #include <iostream>
-#include <regex>
 
 namespace vibc
 {
 
 MidiGenerator::MidiGenerator()
 {
-    // Initialize key signatures
-    keySignatures["Cmaj"] = {}; keySignatures["Amin"] = {};
-    keySignatures["Gmaj"] = {{"F", "#"}}; keySignatures["Emin"] = {{"F", "#"}};
-    keySignatures["Dmaj"] = {{"F", "#"}, {"C", "#"}}; keySignatures["Bmin"] = {{"F", "#"}, {"C", "#"}};
-    keySignatures["Amaj"] = {{"F", "#"}, {"C", "#"}, {"G", "#"}}; keySignatures["F#min"] = {{"F", "#"}, {"C", "#"}, {"G", "#"}};
-    keySignatures["Emaj"] = {{"F", "#"}, {"C", "#"}, {"G", "#"}, {"D", "#"}}; keySignatures["C#min"] = {{"F", "#"}, {"C", "#"}, {"G", "#"}, {"D", "#"}};
-    keySignatures["Bmaj"] = {{"F", "#"}, {"C", "#"}, {"G", "#"}, {"D", "#"}, {"A", "#"}}; keySignatures["G#min"] = {{"F", "#"}, {"C", "#"}, {"G", "#"}, {"D", "#"}, {"A", "#"}};
-    keySignatures["F#maj"] = {{"F", "#"}, {"C", "#"}, {"G", "#"}, {"D", "#"}, {"A", "#"}, {"E", "#"}}; keySignatures["D#min"] = {{"F", "#"}, {"C", "#"}, {"G", "#"}, {"D", "#"}, {"A", "#"}, {"E", "#"}};
-    keySignatures["C#maj"] = {{"F", "#"}, {"C", "#"}, {"G", "#"}, {"D", "#"}, {"A", "#"}, {"E", "#"}, {"B", "#"}}; keySignatures["A#min"] = {{"F", "#"}, {"C", "#"}, {"G", "#"}, {"D", "#"}, {"A", "#"}, {"E", "#"}, {"B", "#"}};
-    keySignatures["Fmaj"] = {{"B", "b"}}; keySignatures["Dmin"] = {{"B", "b"}};
-    keySignatures["Bbmaj"] = {{"B", "b"}, {"E", "b"}}; keySignatures["Gmin"] = {{"B", "b"}, {"E", "b"}};
-    keySignatures["Ebmaj"] = {{"B", "b"}, {"E", "b"}, {"A", "b"}}; keySignatures["Cmin"] = {{"B", "b"}, {"E", "b"}, {"A", "b"}};
-    keySignatures["Abmaj"] = {{"B", "b"}, {"E", "b"}, {"A", "b"}, {"D", "b"}}; keySignatures["Fmin"] = {{"B", "b"}, {"E", "b"}, {"A", "b"}, {"D", "b"}};
-    keySignatures["Dbmaj"] = {{"B", "b"}, {"E", "b"}, {"A", "b"}, {"D", "b"}, {"G", "b"}}; keySignatures["Bbmin"] = {{"B", "b"}, {"E", "b"}, {"A", "b"}, {"D", "b"}, {"G", "b"}};
-    keySignatures["Gbmaj"] = {{"B", "b"}, {"E", "b"}, {"A", "b"}, {"D", "b"}, {"G", "b"}, {"C", "b"}}; keySignatures["Ebmin"] = {{"B", "b"}, {"E", "b"}, {"A", "b"}, {"D", "b"}, {"G", "b"}, {"C", "b"}};
-    keySignatures["Cbmaj"] = {{"B", "b"}, {"E", "b"}, {"A", "b"}, {"D", "b"}, {"G", "b"}, {"C", "b"}, {"F", "b"}}; keySignatures["Abmin"] = {{"B", "b"}, {"E", "b"}, {"A", "b"}, {"D", "b"}, {"G", "b"}, {"C", "b"}, {"F", "b"}};
+    // Family 1: Piano
+    programMap["AcousticGrandPiano"] = 0; programMap["GrandPiano"] = 0;
+    programMap["BrightAcousticPiano"] = 1; programMap["ElectricGrandPiano"] = 2;
+    programMap["HonkytonkPiano"] = 3; programMap["ElectricPiano1"] = 4;
+    programMap["ElectricPiano2"] = 5; programMap["Harpsichord"] = 6; programMap["Clavinet"] = 7;
 
-    // Initialize drum map
-    drumMap["Kick"] = 36;
-    drumMap["Snare"] = 38;
-    drumMap["CHat"] = 42;
-    drumMap["OHat"] = 46;
-    drumMap["Clap"] = 39;
-    drumMap["Tom"] = 45;
+    // Family 2: Chromatic Percussion
+    programMap["Celesta"] = 8; programMap["Glockenspiel"] = 9;
+    programMap["MusicBox"] = 10; programMap["Vibraphone"] = 11;
+    programMap["Marimba"] = 12; programMap["Xylophone"] = 13;
+    programMap["TubularBells"] = 14; programMap["Dulcimer"] = 15;
 
-    // Initialize programs
-    programMap["GrandPiano"] = 0;
-    programMap["ElectricPiano1"] = 4;
-    programMap["AcousticBass"] = 32;
-    programMap["StringEnsemble1"] = 48;
-    programMap["SynthStrings1"] = 50;
-    programMap["Drums"] = 0; // Handled specially by channel 10
-    // (Add more as needed or keep it simple for now, standard GM mapping applies)
+    // Family 3: Organ
+    programMap["DrawbarOrgan"] = 16; programMap["PercussiveOrgan"] = 17;
+    programMap["RockOrgan"] = 18; programMap["ChurchOrgan"] = 19;
+    programMap["ReedOrgan"] = 20; programMap["Accordion"] = 21;
+    programMap["Harmonica"] = 22; programMap["TangoAccordion"] = 23;
+
+    // Family 4: Guitar
+    programMap["AcousticGuitarNylon"] = 24; programMap["AcousticGuitarSteel"] = 25;
+    programMap["ElectricGuitarJazz"] = 26; programMap["ElectricGuitarClean"] = 27;
+    programMap["ElectricGuitarMuted"] = 28; programMap["OverdrivenGuitar"] = 29;
+    programMap["DistortionGuitar"] = 30; programMap["GuitarHarmonics"] = 31;
+
+    // Family 5: Bass
+    programMap["AcousticBass"] = 32; programMap["ElectricBassFinger"] = 33;
+    programMap["ElectricBassPick"] = 34; programMap["FretlessBass"] = 35;
+    programMap["SlapBass1"] = 36; programMap["SlapBass2"] = 37;
+    programMap["SynthBass1"] = 38; programMap["SynthBass2"] = 39;
+
+    // Family 6: Strings
+    programMap["Violin"] = 40; programMap["Viola"] = 41;
+    programMap["Cello"] = 42; programMap["Contrabass"] = 43;
+    programMap["TremoloStrings"] = 44; programMap["PizzicatoStrings"] = 45;
+    programMap["OrchestralHarp"] = 46; programMap["Timpani"] = 47;
+
+    // Family 7: Ensemble
+    programMap["StringEnsemble1"] = 48; programMap["StringEnsemble2"] = 49;
+    programMap["SynthStrings1"] = 50; programMap["SynthStrings2"] = 51;
+    programMap["ChoirAahs"] = 52; programMap["VoiceOohs"] = 53;
+    programMap["SynthVoice"] = 54; programMap["OrchestraHit"] = 55;
+
+    // Family 8: Brass
+    programMap["Trumpet"] = 56; programMap["Trombone"] = 57;
+    programMap["Tuba"] = 58; programMap["MutedTrumpet"] = 59;
+    programMap["FrenchHorn"] = 60; programMap["BrassSection"] = 61;
+    programMap["SynthBrass1"] = 62; programMap["SynthBrass2"] = 63;
+
+    // Family 9: Reed
+    programMap["SopranoSax"] = 64; programMap["AltoSax"] = 65;
+    programMap["TenorSax"] = 66; programMap["BaritoneSax"] = 67;
+    programMap["Oboe"] = 68; programMap["EnglishHorn"] = 69;
+    programMap["Bassoon"] = 70; programMap["Clarinet"] = 71;
+
+    // Family 10: Pipe
+    programMap["Piccolo"] = 72; programMap["Flute"] = 73;
+    programMap["Recorder"] = 74; programMap["PanFlute"] = 75;
+    programMap["BlownBottle"] = 76; programMap["Shakuhachi"] = 77;
+    programMap["Whistle"] = 78; programMap["Ocarina"] = 79;
+
+    // Family 11: Synth Lead
+    programMap["Lead1Square"] = 80; programMap["Lead2Sawtooth"] = 81;
+    programMap["Lead3Calliope"] = 82; programMap["Lead4Chiff"] = 83;
+    programMap["Lead5Charang"] = 84; programMap["Lead6Voice"] = 85;
+    programMap["Lead7Fifths"] = 86; programMap["Lead8BassLead"] = 87;
+
+    // Family 12: Synth Pad
+    programMap["Pad1NewAge"] = 88; programMap["Pad2Warm"] = 89;
+    programMap["Pad3Polysynth"] = 90; programMap["Pad4Choir"] = 91;
+    programMap["Pad5Bowed"] = 92; programMap["Pad6Metallic"] = 93;
+    programMap["Pad7Halo"] = 94; programMap["Pad8Sweep"] = 95;
+
+    // Family 13: Synth Effects
+    programMap["FX1Rain"] = 96; programMap["FX2Soundtrack"] = 97;
+    programMap["FX3Crystal"] = 98; programMap["FX4Atmosphere"] = 99;
+    programMap["FX5Brightness"] = 100; programMap["FX6Goblins"] = 101;
+    programMap["FX7Echoes"] = 102; programMap["FX8SciFi"] = 103;
+
+    // Family 14: Ethnic
+    programMap["Sitar"] = 104; programMap["Banjo"] = 105;
+    programMap["Shamisen"] = 106; programMap["Koto"] = 107;
+    programMap["Kalimba"] = 108; programMap["Bagpipe"] = 109;
+    programMap["Fiddle"] = 110; programMap["Shanai"] = 111;
+
+    // Family 15: Percussive
+    programMap["TinkleBell"] = 112; programMap["Agogo"] = 113;
+    programMap["SteelDrums"] = 114; programMap["Woodblock"] = 115;
+    programMap["TaikoDrum"] = 116; programMap["MelodicTom"] = 117;
+    programMap["SynthDrum"] = 118; programMap["ReverseCymbal"] = 119;
+
+    // Family 16: Sound Effects
+    programMap["GuitarFretNoise"] = 120; programMap["BreathNoise"] = 121;
+    programMap["Seashore"] = 122; programMap["BirdTweet"] = 123;
+    programMap["TelephoneRing"] = 124; programMap["Helicopter"] = 125;
+    programMap["Applause"] = 126; programMap["Gunshot"] = 127;
+
+    programMap["Drums"] = 0; // MIDI Channel 10 special handling
 }
 
 int MidiGenerator::getProgramForInstrument(const juce::String& instrument)
@@ -49,77 +113,19 @@ int MidiGenerator::getProgramForInstrument(const juce::String& instrument)
     return 0; // Default to Grand Piano
 }
 
-double MidiGenerator::parseDuration(const juce::String& d)
-{
-    if (d == "s") return 0.25;
-    if (d == "e") return 0.5;
-    if (d == "q") return 1.0;
-    if (d == "h") return 2.0;
-    if (d == "w") return 4.0;
-    return 1.0;
-}
-
-int MidiGenerator::noteToMidi(const juce::String& noteName, const juce::String& keySignature)
-{
-    if (drumMap.find(noteName) != drumMap.end())
-    {
-        return drumMap[noteName];
-    }
-
-    std::string s = noteName.toStdString();
-    std::regex r("([A-G])([#bn]?)(\\d+)");
-    std::smatch match;
-    
-    if (!std::regex_match(s, match, r))
-    {
-        std::cerr << "Warning: Invalid note name: " << s << "\n";
-        return 60; // Middle C fallback
-    }
-
-    juce::String baseNote = juce::String(match[1].str());
-    juce::String accidental = juce::String(match[2].str());
-    int octave = std::stoi(match[3].str());
-
-    auto& sigDict = keySignatures[keySignature];
-
-    if (accidental.isEmpty())
-    {
-        if (sigDict.find(baseNote) != sigDict.end())
-        {
-            accidental = sigDict[baseNote];
-        }
-    }
-
-    if (accidental == "n")
-    {
-        accidental = "";
-    }
-
-    std::map<juce::String, int> baseNotes = {
-        {"C", 0}, {"D", 2}, {"E", 4}, {"F", 5}, {"G", 7}, {"A", 9}, {"B", 11}
-    };
-
-    int midiVal = baseNotes[baseNote] + (octave + 1) * 12;
-
-    if (accidental == "#") midiVal += 1;
-    else if (accidental == "b") midiVal -= 1;
-
-    return midiVal;
-}
-
 bool MidiGenerator::generate(const Program* program, const juce::File& outputFile)
 {
     if (!program) return false;
 
     juce::MidiFile midiFile;
     int tempo = program->header ? program->header->tempo : 120;
-    
+
     // Track 0 for tempo/meta
     juce::MidiMessageSequence metaTrack;
     auto tempoMsg = juce::MidiMessage::tempoMetaEvent((int)(60000000.0 / tempo));
     tempoMsg.setTimeStamp(0.0);
     metaTrack.addEvent(tempoMsg);
-    
+
     // Add track name
     juce::String title = program->header ? program->header->title : "Untitled";
     auto titleMsg = juce::MidiMessage::textMetaEvent(3, title);
@@ -138,7 +144,7 @@ bool MidiGenerator::generate(const Program* program, const juce::File& outputFil
     for (const auto& track : program->tracks)
     {
         juce::MidiMessageSequence seq;
-        
+
         juce::String instType = "GrandPiano";
         if (aliases.find(track->alias) != aliases.end())
         {
@@ -161,14 +167,7 @@ bool MidiGenerator::generate(const Program* program, const juce::File& outputFil
         // Process statements
         for (const auto& stmt : track->statements)
         {
-            std::vector<Note> sequence;
-            for (int r = 0; r < stmt->repeats; ++r)
-            {
-                for (const auto& note : stmt->notes)
-                {
-                    sequence.push_back(note);
-                }
-            }
+            auto sequence = stmt->expandSequence();
 
             for (int measure = stmt->measureStart; measure <= stmt->measureEnd; ++measure)
             {
@@ -177,17 +176,18 @@ bool MidiGenerator::generate(const Program* program, const juce::File& outputFil
 
                 for (const auto& note : sequence)
                 {
-                    double duration = parseDuration(note.duration);
+                    double duration = MusicTheory::parseDuration(note.duration);
 
                     for (const auto& pitch : note.pitches)
                     {
-                        int midiNote = noteToMidi(pitch.name, track->keySignature) + pitch.semitoneOffset;
+                        int midiNote = MusicTheory::noteToMidi(pitch.name, track->keySignature) + pitch.semitoneOffset;
+                        midiNote = std::clamp(midiNote, 0, 127);
 
                         auto noteOn = juce::MidiMessage::noteOn(channel, midiNote, 1.0f);
-                        noteOn.setTimeStamp(currentBeat * 960.0);
-                        
+                        noteOn.setTimeStamp(currentBeat * MusicTheory::kTicksPerQuarterNote);
+
                         auto noteOff = juce::MidiMessage::noteOff(channel, midiNote, 0.0f);
-                        noteOff.setTimeStamp((currentBeat + duration) * 960.0);
+                        noteOff.setTimeStamp((currentBeat + duration) * MusicTheory::kTicksPerQuarterNote);
 
                         seq.addEvent(noteOn);
                         seq.addEvent(noteOff);
@@ -203,8 +203,8 @@ bool MidiGenerator::generate(const Program* program, const juce::File& outputFil
         trackIdx++;
     }
 
-    midiFile.setTicksPerQuarterNote(960);
-    
+    midiFile.setTicksPerQuarterNote(MusicTheory::kTicksPerQuarterNote);
+
     juce::FileOutputStream fos(outputFile);
     if (fos.openedOk())
     {

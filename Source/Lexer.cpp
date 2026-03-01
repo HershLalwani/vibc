@@ -17,23 +17,24 @@ std::vector<Token> Lexer::tokenize()
         skipWhitespace();
         if (isAtEnd()) break;
         
-        char c = advance();
+        char c = peek();
         
         switch (c)
         {
-            case '{': tokens.push_back(makeToken(TokenType::LBrace, "{")); break;
-            case '}': tokens.push_back(makeToken(TokenType::RBrace, "}")); break;
-            case '(': tokens.push_back(makeToken(TokenType::LParen, "(")); break;
-            case ')': tokens.push_back(makeToken(TokenType::RParen, ")")); break;
-            case '[': tokens.push_back(makeToken(TokenType::LBracket, "[")); break;
-            case ']': tokens.push_back(makeToken(TokenType::RBracket, "]")); break;
-            case '<': tokens.push_back(makeToken(TokenType::LAngle, "<")); break;
-            case '>': tokens.push_back(makeToken(TokenType::RAngle, ">")); break;
-            case ',': tokens.push_back(makeToken(TokenType::Comma, ",")); break;
-            case ';': tokens.push_back(makeToken(TokenType::Semicolon, ";")); break;
-            case ':': tokens.push_back(makeToken(TokenType::Colon, ":")); break;
+            case '{': advance(); tokens.push_back(makeToken(TokenType::LBrace, "{")); break;
+            case '}': advance(); tokens.push_back(makeToken(TokenType::RBrace, "}")); break;
+            case '(': advance(); tokens.push_back(makeToken(TokenType::LParen, "(")); break;
+            case ')': advance(); tokens.push_back(makeToken(TokenType::RParen, ")")); break;
+            case '[': advance(); tokens.push_back(makeToken(TokenType::LBracket, "[")); break;
+            case ']': advance(); tokens.push_back(makeToken(TokenType::RBracket, "]")); break;
+            case '<': advance(); tokens.push_back(makeToken(TokenType::LAngle, "<")); break;
+            case '>': advance(); tokens.push_back(makeToken(TokenType::RAngle, ">")); break;
+            case ',': advance(); tokens.push_back(makeToken(TokenType::Comma, ",")); break;
+            case ';': advance(); tokens.push_back(makeToken(TokenType::Semicolon, ";")); break;
+            case ':': advance(); tokens.push_back(makeToken(TokenType::Colon, ":")); break;
             case '/': 
-                if (peek(0) == '/')
+                advance(); // consume first '/'
+                if (peek() == '/')
                 {
                     // Single line comment
                     while (!isAtEnd() && peek() != '\n') advance();
@@ -43,9 +44,10 @@ std::vector<Token> Lexer::tokenize()
                     tokens.push_back(makeToken(TokenType::Slash, "/")); 
                 }
                 break;
-            case '*': tokens.push_back(makeToken(TokenType::Asterisk, "*")); break;
+            case '*': advance(); tokens.push_back(makeToken(TokenType::Asterisk, "*")); break;
             case '.':
-                if (peek(0) == '.' && peek(1) == '.')
+                advance(); // consume '.'
+                if (peek() == '.' && peek(1) == '.')
                 {
                     advance();
                     advance();
@@ -57,23 +59,21 @@ std::vector<Token> Lexer::tokenize()
                 }
                 break;
             case '"':
+                advance(); // consume '"'
                 tokens.push_back(stringLiteral());
                 break;
             default:
                 if (std::isdigit(c))
                 {
-                    currentPos--; // un-advance
-                    column--;
                     tokens.push_back(number());
                 }
                 else if (std::isalpha(c) || c == '#') // handle C#, F# etc.
                 {
-                    currentPos--;
-                    column--;
                     tokens.push_back(identifierOrKeyword());
                 }
                 else
                 {
+                    advance();
                     tokens.push_back(makeToken(TokenType::Unknown, juce::String::charToString(c)));
                 }
                 break;
@@ -103,14 +103,6 @@ char Lexer::advance()
         column++;
     }
     return c;
-}
-
-bool Lexer::match(char expected)
-{
-    if (isAtEnd()) return false;
-    if (source[currentPos] != expected) return false;
-    advance();
-    return true;
 }
 
 bool Lexer::isAtEnd() const
@@ -158,7 +150,13 @@ Token Lexer::stringLiteral()
     {
         text += advance();
     }
-    if (!isAtEnd()) advance(); // consume closing quote
+    
+    if (isAtEnd())
+    {
+        throw std::runtime_error("Unterminated string literal at line " + std::to_string(line));
+    }
+    
+    advance(); // consume closing quote
     
     return {TokenType::StringLiteral, text, line, startCol};
 }

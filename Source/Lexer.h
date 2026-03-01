@@ -52,10 +52,8 @@ public:
 private:
     char peek(int offset = 0) const;
     char advance();
-    bool match(char expected);
     bool isAtEnd() const;
     void skipWhitespace();
-    
     Token makeToken(TokenType type, const juce::String& text);
     Token number();
     Token stringLiteral();

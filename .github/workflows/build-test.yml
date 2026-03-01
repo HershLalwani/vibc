@@ -35,10 +35,10 @@ jobs:
       run: |
         # Find the executable (location differs slightly by platform in JUCE/CMake)
         if [ "${{ matrix.os }}" == "macos-latest" ]; then
-          ./build/VibcCompiler_artefacts/VibcCompiler compile vibcSongs/song1.vibc
+          ./build/VibcCompiler_artefacts/Release/VibcCompiler compile vibcSongs/song1.vibc
         else
-          ./build/VibcCompiler_artefacts/VibcCompiler compile vibcSongs/song1.vibc
+          ./build/VibcCompiler_artefacts/Release/VibcCompiler compile vibcSongs/song1.vibc
         fi
 
     - name: Test Compiler (multi_test)
-      run: ./build/VibcCompiler_artefacts/VibcCompiler compile vibcSongs/multi_test.vibc
+      run: ./build/VibcCompiler_artefacts/Release/VibcCompiler compile vibcSongs/multi_test.vibc
