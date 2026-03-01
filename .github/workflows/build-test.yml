@@ -1,0 +1,44 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Install Linux Dependencies
+      if: matrix.os == 'ubuntu-latest'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libasound2-dev libjack-jackd2-dev libfreetype6-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev mesa-common-dev libglu1-mesa-dev
+
+    - name: Configure CMake
+      run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+    - name: Build
+      run: cmake --build build --config Release -j4
+
+    - name: Test Compiler (song1)
+      run: |
+        # Find the executable (location differs slightly by platform in JUCE/CMake)
+        if [ "${{ matrix.os }}" == "macos-latest" ]; then
+          ./build/VibcCompiler_artefacts/VibcCompiler compile vibcSongs/song1.vibc
+        else
+          ./build/VibcCompiler_artefacts/VibcCompiler compile vibcSongs/song1.vibc
+        fi
+
+    - name: Test Compiler (multi_test)
+      run: ./build/VibcCompiler_artefacts/VibcCompiler compile vibcSongs/multi_test.vibc
